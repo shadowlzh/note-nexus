@@ -1,18 +1,18 @@
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import MyPlugin from './main';
+import NoteNexusPlugin from './main';
 
-export interface MyPluginSettings {
+export interface NoteNexusSettings {
 	mySetting: string;
 }
 
-export const DEFAULT_SETTINGS: MyPluginSettings = {
+export const DEFAULT_SETTINGS: NoteNexusSettings = {
 	mySetting: 'default',
 };
 
-export class SampleSettingTab extends PluginSettingTab {
-	plugin: MyPlugin;
+export class NoteNexusSettingTab extends PluginSettingTab {
+	plugin: NoteNexusPlugin;
 
-	constructor(app: App, plugin: MyPlugin) {
+	constructor(app: App, plugin: NoteNexusPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
 	}
@@ -23,11 +23,11 @@ export class SampleSettingTab extends PluginSettingTab {
 		containerEl.empty();
 
 		new Setting(containerEl)
-			.setName('Settings #1')
-			.setDesc("It's a secret")
+			.setName('设置 #1')
+			.setDesc('这是一个示例设置')
 			.addText((text) =>
 				text
-					.setPlaceholder('Enter your secret')
+					.setPlaceholder('输入内容')
 					.setValue(this.plugin.settings.mySetting)
 					.onChange(async (value) => {
 						this.plugin.settings.mySetting = value;

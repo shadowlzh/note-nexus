@@ -8,81 +8,66 @@ import {
 } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
-	MyPluginSettings,
-	SampleSettingTab,
+	NoteNexusSettings,
+	NoteNexusSettingTab,
 } from './settings';
 
-// Remember to rename these classes and interfaces!
-
-export default class MyPlugin extends Plugin {
-	settings!: MyPluginSettings;
+export default class NoteNexusPlugin extends Plugin {
+	settings!: NoteNexusSettings;
 
 	async onload() {
 		await this.loadSettings();
 
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
+		this.addRibbonIcon('dice', 'Note Nexus', (_evt: MouseEvent) => {
+			new Notice('Note Nexus 已启动!');
 		});
 
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
 		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
+		statusBarItemEl.setText('Note Nexus');
 
-		// This adds a simple command that can be triggered anywhere
 		this.addCommand({
 			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
+			name: '打开对话框（简单）',
 			callback: () => {
-				new SampleModal(this.app).open();
+				new NoteNexusModal(this.app).open();
 			},
 		});
-		// This adds an editor command that can perform some operation on the current editor instance
+
 		this.addCommand({
 			id: 'replace-selected',
-			name: 'Replace selected content',
+			name: '替换选中内容',
 			editorCallback: (
 				editor: Editor,
 				_ctx: MarkdownView | MarkdownFileInfo,
 			) => {
-				editor.replaceSelection('Sample editor command');
+				editor.replaceSelection('Note Nexus');
 			},
 		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
+
 		this.addCommand({
 			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
+			name: '打开对话框（复杂）',
 			checkCallback: (checking: boolean) => {
-				// Conditions to check
 				const markdownView =
 					this.app.workspace.getActiveViewOfType(MarkdownView);
 				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
 					if (!checking) {
-						new SampleModal(this.app).open();
+						new NoteNexusModal(this.app).open();
 					}
-
-					// This command will only show up in Command Palette when the check function returns true
 					return true;
 				}
 				return false;
 			},
 		});
 
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
+		this.addSettingTab(new NoteNexusSettingTab(this.app, this));
 
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
 		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
+			new Notice('点击');
 		});
 
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
 		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
+			window.setInterval(() => console.log('Note Nexus'), 5 * 60 * 1000),
 		);
 	}
 
@@ -92,7 +77,7 @@ export default class MyPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<NoteNexusSettings>,
 		);
 	}
 
@@ -101,10 +86,10 @@ export default class MyPlugin extends Plugin {
 	}
 }
 
-class SampleModal extends Modal {
+class NoteNexusModal extends Modal {
 	onOpen() {
 		const { contentEl } = this;
-		contentEl.setText('Woah!');
+		contentEl.setText('Note Nexus!');
 	}
 
 	onClose() {
