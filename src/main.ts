@@ -19,7 +19,6 @@ import {
 	NoteNexusSettingTab,
 } from './settings';
 import { t, setLanguage } from './i18n';
-import { mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 
 export default class NoteNexusPlugin extends Plugin {
@@ -28,7 +27,7 @@ export default class NoteNexusPlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
 
-		this.initI18nDirectory();
+		await this.initI18nDirectory();
 
 		setLanguage(this.settings.language);
 
@@ -99,7 +98,7 @@ export default class NoteNexusPlugin extends Plugin {
 		await this.saveData(this.settings);
 	}
 
-	private initI18nDirectory(): void {
+	private async initI18nDirectory(): Promise<void> {
 		try {
 			const pluginDir = this.manifest.dir;
 			if (!pluginDir) {
@@ -110,13 +109,15 @@ export default class NoteNexusPlugin extends Plugin {
 			const i18nDir = join(pluginDir, 'i18n');
 			const localesDir = join(i18nDir, 'locales');
 
-			if (!existsSync(i18nDir)) {
-				mkdirSync(i18nDir, { recursive: true });
+			const adapter = this.app.vault.adapter;
+
+			if (!(await adapter.exists(i18nDir))) {
+				await adapter.mkdir(i18nDir);
 				console.log(`Note Nexus: 创建 i18n 目录: ${i18nDir}`);
 			}
 
-			if (!existsSync(localesDir)) {
-				mkdirSync(localesDir, { recursive: true });
+			if (!(await adapter.exists(localesDir))) {
+				await adapter.mkdir(localesDir);
 				console.log(`Note Nexus: 创建 i18n/locales 目录: ${localesDir}`);
 			}
 		} catch (error) {
