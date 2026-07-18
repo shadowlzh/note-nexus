@@ -1,0 +1,21 @@
+{
+	"settings": {
+		"general": {
+			"title": "General",
+			"language": "Language",
+			"languageDescription": "Select plugin display language"
+		},
+		"attachment": {
+			"title": "Attachment"
+		}
+	},
+	"commands": {
+		"openModalSimple": "Open modal (simple)",
+		"replaceSelected": "Replace selected",
+		"openModalComplex": "Open modal (complex)"
+	},
+	"ui": {
+		"ribbonIcon": "Note Nexus",
+		"statusBar": "Note Nexus"
+	}
+}

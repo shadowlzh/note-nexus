@@ -5,11 +5,14 @@
  * Licensed under the MIT License
  */
 
+import { SupportedLanguage, DEFAULT_LANGUAGE } from '../i18n/types';
+
 /**
  * 插件设置接口
  */
 export interface NoteNexusSettings {
 	mySetting: string;
+	language: SupportedLanguage;
 }
 
 /**
@@ -17,4 +20,5 @@ export interface NoteNexusSettings {
  */
 export const DEFAULT_SETTINGS: NoteNexusSettings = {
 	mySetting: 'default',
+	language: DEFAULT_LANGUAGE,
 };
