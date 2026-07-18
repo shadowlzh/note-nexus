@@ -96,8 +96,8 @@ export function t(key: string, ...rest: string[]): string {
 	return typeof result === 'string' ? result : key;
 }
 
-export function detectLanguage(app: { vault: unknown; getConfig?: (key: string) => string | undefined }): SupportedLanguage {
-	const obsidianLang = (app.getConfig?.('language') || 'en') as string;
+export function detectLanguage(app: { vault: { getConfig: (key: string) => string | undefined } }): SupportedLanguage {
+	const obsidianLang = app.vault.getConfig('language') || 'en';
 
 	if (SUPPORTED_LANGUAGES.includes(obsidianLang as SupportedLanguage)) {
 		return obsidianLang as SupportedLanguage;
