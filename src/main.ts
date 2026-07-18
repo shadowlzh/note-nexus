@@ -32,7 +32,7 @@ export default class NoteNexusPlugin extends Plugin {
 
 		let activeLanguage = this.settings.language;
 		if (activeLanguage === 'auto') {
-			activeLanguage = detectLanguage(this.app as any);
+			activeLanguage = detectLanguage();
 		}
 		setLanguage(activeLanguage as SupportedLanguage);
 

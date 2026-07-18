@@ -6,7 +6,7 @@
  * Licensed under the MIT License
  */
 
-import { DataAdapter } from 'obsidian';
+import { DataAdapter, getLanguage as getObsidianLanguage } from 'obsidian';
 import { basename } from 'path';
 import { Translation, SupportedLanguage, DEFAULT_LANGUAGE, LANGUAGE_NAMES, SUPPORTED_LANGUAGES, LanguageSetting } from './types';
 import zhCN from './zh-CN.json';
@@ -96,14 +96,15 @@ export function t(key: string, ...rest: string[]): string {
 	return typeof result === 'string' ? result : key;
 }
 
-export function detectLanguage(app: { vault: { getConfig: (key: string) => string | undefined } }): SupportedLanguage {
-	const obsidianLang = app.vault.getConfig('language') || 'en';
+export function detectLanguage(): SupportedLanguage {
+	const obsidianLang = getObsidianLanguage();
 
 	if (SUPPORTED_LANGUAGES.includes(obsidianLang as SupportedLanguage)) {
 		return obsidianLang as SupportedLanguage;
 	}
 
-	const prefix = obsidianLang.split('-')[0] || '';
+	const prefix = obsidianLang.split('-')[0] || obsidianLang.split('_')[0] || '';
+
 	for (const lang of SUPPORTED_LANGUAGES) {
 		if (lang.startsWith(prefix)) {
 			return lang;

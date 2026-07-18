@@ -54,13 +54,14 @@ export class GeneralPanel {
 					let activeLanguage: SupportedLanguage;
 
 					if (value === 'auto') {
-						activeLanguage = detectLanguage(this.plugin.app as any);
+						activeLanguage = detectLanguage();
 					} else {
-						await loadTranslationFromFile(adapter, i18nDir, value);
 						activeLanguage = value as SupportedLanguage;
 					}
 
+					await loadTranslationFromFile(adapter, i18nDir, activeLanguage);
 					setLanguage(activeLanguage);
+
 					this.plugin.settings.language = value as LanguageSetting;
 					await this.plugin.saveSettings();
 					this.onLanguageChange();
