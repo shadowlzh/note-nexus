@@ -21,17 +21,19 @@ interface TabConfig {
  */
 export class NoteNexusSettingTab extends PluginSettingTab {
 	plugin: NoteNexusPlugin;
-	private tabs: TabConfig[];
 	private panels: Map<string, HTMLElement>;
 
 	constructor(app: App, plugin: NoteNexusPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
-		this.tabs = [
+		this.panels = new Map();
+	}
+
+	private getTabs(): TabConfig[] {
+		return [
 			{ id: 'general', name: t('settings', 'general', 'title') },
 			{ id: 'attachment', name: t('settings', 'attachment', 'title') },
 		];
-		this.panels = new Map();
 	}
 
 	display(): void {
@@ -44,7 +46,7 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 
 		const tabButtons = tabsContainer.createDiv('note-nexus-tabs-header');
 
-		this.tabs.forEach((tab) => {
+		this.getTabs().forEach((tab) => {
 			const button = tabButtons.createEl('button', {
 				cls: 'note-nexus-tab-btn',
 				text: tab.name,
@@ -57,7 +59,7 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 
 		const tabContent = tabsContainer.createDiv('note-nexus-tabs-content');
 
-		this.tabs.forEach((tab) => {
+		this.getTabs().forEach((tab) => {
 			const content = tabContent.createDiv('note-nexus-tab-panel');
 			content.setAttribute('data-tab', tab.id);
 			this.panels.set(tab.id, content);
