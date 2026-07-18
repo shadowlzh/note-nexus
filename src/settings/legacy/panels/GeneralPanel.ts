@@ -7,7 +7,7 @@
 
 import { Setting } from 'obsidian';
 import NoteNexusPlugin from '../../../main';
-import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage, getAvailableLanguages } from '../../../i18n';
+import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage, getAvailableLanguages, loadTranslationFromFile } from '../../../i18n';
 import { join } from 'path';
 
 /**
@@ -38,6 +38,7 @@ export class GeneralPanel {
 				});
 				dropdown.setValue(currentLang);
 				dropdown.onChange(async (value) => {
+					await loadTranslationFromFile(adapter, localesDir, value);
 					setLanguage(value as SupportedLanguage);
 					this.plugin.settings.language = value as SupportedLanguage;
 					await this.plugin.saveSettings();

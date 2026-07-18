@@ -7,14 +7,17 @@
  */
 
 import { DataAdapter } from 'obsidian';
+import { basename } from 'path';
 import { Translation, SupportedLanguage, DEFAULT_LANGUAGE, LANGUAGE_NAMES } from './types';
 import zhCN from './locales/zh-CN.json';
 import en from './locales/en.json';
 
-const translations: Record<SupportedLanguage, Translation> = {
+const builtinTranslations: Record<SupportedLanguage, Translation> = {
 	'zh-CN': zhCN,
 	en: en,
 };
+
+const dynamicTranslations: Record<string, Translation> = {};
 
 let currentLanguage: SupportedLanguage = DEFAULT_LANGUAGE;
 
@@ -27,7 +30,45 @@ export function getLanguage(): SupportedLanguage {
 }
 
 export function getTranslation(): Translation {
-	return translations[currentLanguage];
+	if (dynamicTranslations[currentLanguage]) {
+		return dynamicTranslations[currentLanguage]!;
+	}
+	return builtinTranslations[currentLanguage] ?? builtinTranslations[DEFAULT_LANGUAGE]!;
+}
+
+export async function loadTranslationFromFile(
+	adapter: DataAdapter,
+	localesDir: string,
+	langCode: string,
+): Promise<void> {
+	try {
+		const filePath = `${localesDir}/${langCode}.json`;
+		if (await adapter.exists(filePath)) {
+			const content = await adapter.read(filePath);
+			const data = JSON.parse(content) as Translation;
+			dynamicTranslations[langCode] = data;
+		}
+	} catch (error) {
+		console.error(`Note Nexus: 加载翻译文件失败 ${langCode}:`, error);
+	}
+}
+
+export async function loadAllTranslationsFromFiles(
+	adapter: DataAdapter,
+	localesDir: string,
+): Promise<void> {
+	try {
+		const listedFiles = await adapter.list(localesDir);
+		for (const file of listedFiles.files) {
+			if (file.endsWith('.json')) {
+				const fileName = basename(file);
+				const langCode = fileName.replace('.json', '');
+				await loadTranslationFromFile(adapter, localesDir, langCode);
+			}
+		}
+	} catch (error) {
+		console.error('Note Nexus: 加载所有翻译文件失败:', error);
+	}
 }
 
 export function t<K extends keyof Translation>(key: K): Translation[K];
@@ -58,7 +99,7 @@ export function t(key: string, ...rest: string[]): string {
 export type { SupportedLanguage };
 export { DEFAULT_LANGUAGE, LANGUAGE_NAMES };
 
-export { translations };
+export { builtinTranslations as translations };
 export type { Translation };
 
 export async function getAvailableLanguages(
@@ -76,8 +117,9 @@ export async function getAvailableLanguages(
 
 		for (const file of listedFiles.files) {
 			if (file.endsWith('.json')) {
-				const langCode = file.replace('.json', '');
-				const filePath = `${localesDir}/${file}`;
+				const fileName = basename(file);
+				const langCode = fileName.replace('.json', '');
+				const filePath = `${localesDir}/${fileName}`;
 
 				try {
 					const content = await adapter.read(filePath);

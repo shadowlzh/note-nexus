@@ -19,7 +19,7 @@ import {
 	NoteNexusSettings,
 	NoteNexusSettingTab,
 } from './settings';
-import { t, setLanguage, translations, SupportedLanguage } from './i18n';
+import { t, setLanguage, translations, SupportedLanguage, loadAllTranslationsFromFiles } from './i18n';
 import { join } from 'path';
 
 export default class NoteNexusPlugin extends Plugin {
@@ -123,6 +123,8 @@ export default class NoteNexusPlugin extends Plugin {
 			}
 
 			await this.releaseTranslationFiles(localesDir, adapter);
+
+			await loadAllTranslationsFromFiles(adapter, localesDir);
 		} catch (error) {
 			console.error('Note Nexus: 创建 i18n 目录失败:', error);
 		}
