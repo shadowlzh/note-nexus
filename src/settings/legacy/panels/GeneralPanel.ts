@@ -7,12 +7,9 @@
 
 import { DataAdapter, Setting } from 'obsidian';
 import NoteNexusPlugin from '../../../main';
-import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage, LanguageSetting, getAvailableLanguages, loadTranslationFromFile, translations, detectLanguage } from '../../../i18n';
+import { t, setLanguage, SupportedLanguage, LanguageSetting, getAvailableLanguages, loadTranslationFromFile, detectLanguage, BUILTIN_TRANSLATIONS } from '../../../i18n';
 import { join } from 'path';
 
-/**
- * 综合设置面板
- */
 export class GeneralPanel {
 	private plugin: NoteNexusPlugin;
 	private onLanguageChange: () => void;
@@ -27,8 +24,9 @@ export class GeneralPanel {
 		const adapter = this.plugin.app.vault.adapter;
 
 		let languageNames = await getAvailableLanguages(adapter, i18nDir);
+		const availableLanguages = Object.keys(languageNames);
 
-		if (Object.keys(languageNames).length === 0) {
+		if (availableLanguages.length === 0) {
 			await this.rebuildI18nDirectory(i18nDir, adapter);
 			languageNames = await getAvailableLanguages(adapter, i18nDir);
 		}
@@ -37,7 +35,7 @@ export class GeneralPanel {
 			.setName(t('settings', 'general', 'language'))
 			.setDesc(t('settings', 'general', 'languageDescription'))
 			.addDropdown((dropdown) => {
-				dropdown.addOption('auto', '自动检测');
+				dropdown.addOption('auto', t('settings', 'general', 'autoDetect'));
 
 				Object.entries(languageNames).forEach(([code, name]) => {
 					dropdown.addOption(code, name);
@@ -54,7 +52,7 @@ export class GeneralPanel {
 					let activeLanguage: SupportedLanguage;
 
 					if (value === 'auto') {
-						activeLanguage = detectLanguage();
+						activeLanguage = detectLanguage(availableLanguages);
 					} else {
 						activeLanguage = value as SupportedLanguage;
 					}
@@ -79,7 +77,6 @@ export class GeneralPanel {
 			}
 
 			await this.releaseTranslationFiles(i18nDir, adapter);
-			console.log('Note Nexus: 重建 i18n 目录完成');
 		} catch (error) {
 			console.error('Note Nexus: 重建 i18n 目录失败:', error);
 		}
@@ -87,7 +84,7 @@ export class GeneralPanel {
 
 	private async releaseTranslationFiles(localesDir: string, adapter: DataAdapter): Promise<void> {
 		try {
-			for (const [lang, data] of Object.entries(translations)) {
+			for (const [lang, data] of Object.entries(BUILTIN_TRANSLATIONS)) {
 				const fileName = `${lang}.json`;
 				const filePath = join(localesDir, fileName);
 

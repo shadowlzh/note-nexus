@@ -6,7 +6,8 @@
 		"general": {
 			"title": "综合设置",
 			"language": "语言",
-			"languageDescription": "选择插件显示语言"
+			"languageDescription": "选择插件显示语言",
+			"autoDetect": "自动检测"
 		},
 		"attachment": {
 			"title": "附件管理"

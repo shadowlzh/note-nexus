@@ -19,7 +19,7 @@ import {
 	NoteNexusSettings,
 	NoteNexusSettingTab,
 } from './settings';
-import { t, setLanguage, translations, SupportedLanguage, loadAllTranslationsFromFiles, detectLanguage } from './i18n';
+import { t, setLanguage, SupportedLanguage, loadAllTranslationsFromFiles, detectLanguage, getAvailableLanguages, BUILTIN_TRANSLATIONS } from './i18n';
 import { join } from 'path';
 
 export default class NoteNexusPlugin extends Plugin {
@@ -28,11 +28,14 @@ export default class NoteNexusPlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
 
-		await this.initI18nDirectory();
+		const i18nDir = await this.initI18nDirectory();
+
+		const languageNames = await getAvailableLanguages(this.app.vault.adapter, i18nDir);
+		const availableLanguages = Object.keys(languageNames);
 
 		let activeLanguage = this.settings.language;
 		if (activeLanguage === 'auto') {
-			activeLanguage = detectLanguage();
+			activeLanguage = detectLanguage(availableLanguages);
 		}
 		setLanguage(activeLanguage as SupportedLanguage);
 
@@ -103,40 +106,41 @@ export default class NoteNexusPlugin extends Plugin {
 		await this.saveData(this.settings);
 	}
 
-	private async initI18nDirectory(): Promise<void> {
+	private async initI18nDirectory(): Promise<string> {
 		try {
 			const pluginDir = this.manifest.dir;
 			if (!pluginDir) {
 				console.warn('Note Nexus: 插件目录未找到');
-				return;
+				return '';
 			}
 
 			const i18nDir = join(pluginDir, 'i18n');
 			const adapter = this.app.vault.adapter;
 
 			if (!(await adapter.exists(i18nDir))) {
-				await adapter.mkdir(i18nDir);
-				console.log(`Note Nexus: 创建 i18n 目录: ${i18nDir}`);
-			}
+					await adapter.mkdir(i18nDir);
+				}
 
 			await this.releaseTranslationFiles(i18nDir, adapter);
 
 			await loadAllTranslationsFromFiles(adapter, i18nDir);
+
+			return i18nDir;
 		} catch (error) {
 			console.error('Note Nexus: 创建 i18n 目录失败:', error);
+			return '';
 		}
 	}
 
 	private async releaseTranslationFiles(localesDir: string, adapter: DataAdapter): Promise<void> {
 		try {
-			for (const [lang, data] of Object.entries(translations)) {
+			for (const [lang, data] of Object.entries(BUILTIN_TRANSLATIONS)) {
 				const fileName = `${lang}.json`;
 				const filePath = join(localesDir, fileName);
 
 				if (!(await adapter.exists(filePath))) {
 					const content = JSON.stringify(data, null, 2);
 					await adapter.write(filePath, content);
-					console.log(`Note Nexus: 释放翻译文件: ${filePath}`);
 				} else {
 					try {
 						const existingContent = await adapter.read(filePath);
@@ -145,12 +149,10 @@ export default class NoteNexusPlugin extends Plugin {
 						if (existingData.version !== data.version) {
 							const content = JSON.stringify(data, null, 2);
 							await adapter.write(filePath, content);
-							console.log(`Note Nexus: 更新翻译文件（版本 ${existingData.version} → ${data.version}）: ${filePath}`);
 						}
 					} catch {
 						const content = JSON.stringify(data, null, 2);
 						await adapter.write(filePath, content);
-						console.log(`Note Nexus: 覆盖损坏的翻译文件: ${filePath}`);
 					}
 				}
 			}

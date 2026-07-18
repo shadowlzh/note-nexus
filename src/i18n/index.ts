@@ -1,23 +1,23 @@
 /**
  * Note Nexus - i18n 主入口
  * 提供翻译功能和语言切换管理
- * 翻译文件在构建时内嵌到 main.js 中
+ * 翻译文件从本地 i18n 目录动态加载
  * Copyright (c) 2026 shadowlzh
  * Licensed under the MIT License
  */
 
 import { DataAdapter, getLanguage as getObsidianLanguage } from 'obsidian';
 import { basename } from 'path';
-import { Translation, SupportedLanguage, DEFAULT_LANGUAGE, LANGUAGE_NAMES, SUPPORTED_LANGUAGES, LanguageSetting } from './types';
+import { Translation, SupportedLanguage, DEFAULT_LANGUAGE, LanguageSetting } from './types';
 import zhCN from './zh-CN.json';
 import en from './en.json';
 
-const builtinTranslations: Record<SupportedLanguage, Translation> = {
+const dynamicTranslations: Record<string, Translation> = {};
+
+export const BUILTIN_TRANSLATIONS: Record<string, Translation> = {
 	'zh-CN': zhCN,
 	en: en,
 };
-
-const dynamicTranslations: Record<string, Translation> = {};
 
 let currentLanguage: SupportedLanguage = DEFAULT_LANGUAGE;
 
@@ -30,10 +30,7 @@ export function getLanguage(): SupportedLanguage {
 }
 
 export function getTranslation(): Translation {
-	if (dynamicTranslations[currentLanguage]) {
-		return dynamicTranslations[currentLanguage]!;
-	}
-	return builtinTranslations[currentLanguage] ?? builtinTranslations[DEFAULT_LANGUAGE]!;
+	return dynamicTranslations[currentLanguage] ?? dynamicTranslations[DEFAULT_LANGUAGE]!;
 }
 
 export async function loadTranslationFromFile(
@@ -96,16 +93,16 @@ export function t(key: string, ...rest: string[]): string {
 	return typeof result === 'string' ? result : key;
 }
 
-export function detectLanguage(): SupportedLanguage {
+export function detectLanguage(availableLanguages: string[]): SupportedLanguage {
 	const obsidianLang = getObsidianLanguage();
 
-	if (SUPPORTED_LANGUAGES.includes(obsidianLang as SupportedLanguage)) {
-		return obsidianLang as SupportedLanguage;
+	if (availableLanguages.includes(obsidianLang)) {
+		return obsidianLang;
 	}
 
 	const prefix = obsidianLang.split('-')[0] || obsidianLang.split('_')[0] || '';
 
-	for (const lang of SUPPORTED_LANGUAGES) {
+	for (const lang of availableLanguages) {
 		if (lang.startsWith(prefix)) {
 			return lang;
 		}
@@ -115,9 +112,7 @@ export function detectLanguage(): SupportedLanguage {
 }
 
 export type { SupportedLanguage, LanguageSetting };
-export { DEFAULT_LANGUAGE, LANGUAGE_NAMES, SUPPORTED_LANGUAGES };
-
-export { builtinTranslations as translations };
+export { DEFAULT_LANGUAGE };
 export type { Translation };
 
 export async function getAvailableLanguages(
