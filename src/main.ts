@@ -6,25 +6,29 @@
  */
 
 import {
-	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
-	Modal,
-	Notice,
-	Plugin,
-} from 'obsidian';
+		Editor,
+		MarkdownView,
+		MarkdownFileInfo,
+		Modal,
+		Notice,
+		Plugin,
+	} from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
 	NoteNexusSettings,
 	NoteNexusSettingTab,
 } from './settings';
 import { t, setLanguage } from './i18n';
+import { mkdirSync, existsSync } from 'fs';
+import { join } from 'path';
 
 export default class NoteNexusPlugin extends Plugin {
 	settings!: NoteNexusSettings;
 
 	async onload() {
 		await this.loadSettings();
+
+		this.initI18nDirectory();
 
 		setLanguage(this.settings.language);
 
@@ -93,6 +97,31 @@ export default class NoteNexusPlugin extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
+	}
+
+	private initI18nDirectory(): void {
+		try {
+			const pluginDir = this.manifest.dir;
+			if (!pluginDir) {
+				console.warn('Note Nexus: 插件目录未找到');
+				return;
+			}
+
+			const i18nDir = join(pluginDir, 'i18n');
+			const localesDir = join(i18nDir, 'locales');
+
+			if (!existsSync(i18nDir)) {
+				mkdirSync(i18nDir, { recursive: true });
+				console.log(`Note Nexus: 创建 i18n 目录: ${i18nDir}`);
+			}
+
+			if (!existsSync(localesDir)) {
+				mkdirSync(localesDir, { recursive: true });
+				console.log(`Note Nexus: 创建 i18n/locales 目录: ${localesDir}`);
+			}
+		} catch (error) {
+			console.error('Note Nexus: 创建 i18n 目录失败:', error);
+		}
 	}
 }
 
