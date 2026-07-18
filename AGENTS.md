@@ -73,7 +73,7 @@ pnpm run deploy
     │   │   ├── types.ts              # 设置类型定义（通用）
     │   │   ├── legacy/               # 旧版 API 设置代码（临时）
     │   │   │   └── SettingsTab.ts    # 旧版设置标签页
-    │   │   └── declarative/          # 新版 API 设置代码（推荐）
+    │   │   └── declarative/          # 新版 API 设置代码（推荐，项目稳定后或obsidian正式版更新1.3.0在开发）
     │   │       └── SettingsTab.ts    # 新版设置标签页（支持搜索）
     │   ├── services/                 # 业务逻辑层
     │   │   └── vaultService/         # Obsidian 交互核心
