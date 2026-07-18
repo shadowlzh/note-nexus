@@ -6,6 +6,7 @@
  * Licensed under the MIT License
  */
 
+import { DataAdapter } from 'obsidian';
 import { Translation, SupportedLanguage, DEFAULT_LANGUAGE, LANGUAGE_NAMES } from './types';
 import zhCN from './locales/zh-CN.json';
 import en from './locales/en.json';
@@ -59,3 +60,44 @@ export { DEFAULT_LANGUAGE, LANGUAGE_NAMES };
 
 export { translations };
 export type { Translation };
+
+export async function getAvailableLanguages(
+	adapter: DataAdapter,
+	localesDir: string,
+): Promise<Record<string, string>> {
+	const languageNames: Record<string, string> = {};
+
+	try {
+		if (!(await adapter.exists(localesDir))) {
+			return languageNames;
+		}
+
+		const listedFiles = await adapter.list(localesDir);
+
+		for (const file of listedFiles.files) {
+			if (file.endsWith('.json')) {
+				const langCode = file.replace('.json', '');
+				const filePath = `${localesDir}/${file}`;
+
+				try {
+					const content = await adapter.read(filePath);
+					const data = JSON.parse(content) as Translation;
+
+					if (data.nativeName) {
+						languageNames[langCode] = data.nativeName;
+					} else if (data.name) {
+						languageNames[langCode] = data.name;
+					} else {
+						languageNames[langCode] = langCode;
+					}
+				} catch {
+					languageNames[langCode] = langCode;
+				}
+			}
+		}
+	} catch {
+		console.error('Note Nexus: 读取可用语言列表失败');
+	}
+
+	return languageNames;
+}

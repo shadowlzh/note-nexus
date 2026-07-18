@@ -63,9 +63,9 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 			this.panels.set(tab.id, content);
 		});
 
-		this.renderPanels();
-
-		this.switchTab('general');
+		this.renderPanels().then(() => {
+			this.switchTab('general');
+		});
 
 		containerEl.createEl('style', {
 			text: `
@@ -112,13 +112,13 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 		});
 	}
 
-	private renderPanels(): void {
+	private async renderPanels(): Promise<void> {
 		const generalPanel = new GeneralPanel(this.plugin, () => {
 			this.display();
 		});
 		const generalContainer = this.panels.get('general');
 		if (generalContainer) {
-			generalPanel.render(generalContainer);
+			await generalPanel.render(generalContainer);
 		}
 
 		const attachmentPanel = new AttachmentPanel(this.plugin);

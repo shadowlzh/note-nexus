@@ -7,7 +7,8 @@
 
 import { Setting } from 'obsidian';
 import NoteNexusPlugin from '../../../main';
-import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage } from '../../../i18n';
+import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage, getAvailableLanguages } from '../../../i18n';
+import { join } from 'path';
 
 /**
  * 综合设置面板
@@ -21,20 +22,24 @@ export class GeneralPanel {
 		this.onLanguageChange = onLanguageChange;
 	}
 
-	render(containerEl: HTMLElement): void {
+	async render(containerEl: HTMLElement): Promise<void> {
+		const localesDir = join(this.plugin.manifest.dir || '', 'i18n', 'locales');
+		const adapter = this.plugin.app.vault.adapter;
+
+		const languageNames = await getAvailableLanguages(adapter, localesDir);
+
 		new Setting(containerEl)
 			.setName(t('settings', 'general', 'language'))
 			.setDesc(t('settings', 'general', 'languageDescription'))
 			.addDropdown((dropdown) => {
 				const currentLang = getLanguage();
-				Object.entries(LANGUAGE_NAMES).forEach(([code, name]) => {
+				Object.entries(languageNames).forEach(([code, name]) => {
 					dropdown.addOption(code, name);
 				});
 				dropdown.setValue(currentLang);
 				dropdown.onChange(async (value) => {
-					const lang = value as SupportedLanguage;
-					setLanguage(lang);
-					this.plugin.settings.language = lang;
+					setLanguage(value as SupportedLanguage);
+					this.plugin.settings.language = value as SupportedLanguage;
 					await this.plugin.saveSettings();
 					this.onLanguageChange();
 				});
