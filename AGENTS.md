@@ -296,6 +296,48 @@ export async function getNoteById(noteId: string): Promise<string> {
 }
 ```
 
+### Obsidian API 优先规则
+
+在 Obsidian 插件开发中，**必须优先使用 Obsidian 提供的 API**，而不是直接使用 Node.js 模块。直接使用 Node.js 模块在 Obsidian 插件环境中可能不生效或导致兼容性问题。
+
+| 功能          | Node.js 模块（不推荐） | Obsidian API（推荐）                |
+| ------------- | ---------------------- | ----------------------------------- |
+| 文件/目录操作 | `fs`, `path`           | `this.app.vault.adapter`            |
+| 读取文件      | `fs.readFileSync()`    | `adapter.read()`                    |
+| 写入文件      | `fs.writeFileSync()`   | `adapter.write()`                   |
+| 创建目录      | `fs.mkdirSync()`       | `adapter.mkdir()`                   |
+| 判断存在      | `fs.existsSync()`      | `adapter.exists()`                  |
+| 删除文件      | `fs.unlinkSync()`      | `adapter.remove()`                  |
+| 获取目录列表  | `fs.readdirSync()`     | `adapter.list()`                    |
+| 读取目录      | `fs.readFileSync()`    | `app.vault.getAbstractFileByPath()` |
+| 监听文件变化  | `fs.watch()`           | `app.vault.on('modify', ...)`       |
+| 定时器        | `setInterval()`        | `this.registerInterval()`           |
+| DOM 事件监听  | `addEventListener()`   | `this.registerDomEvent()`           |
+
+**使用示例：**
+
+```typescript
+// 正确：使用 Obsidian adapter 创建目录
+const adapter = this.app.vault.adapter;
+if (!(await adapter.exists(dirPath))) {
+	await adapter.mkdir(dirPath);
+}
+
+// 错误：直接使用 Node.js fs 模块（在 Obsidian 中不生效）
+import { mkdirSync, existsSync } from 'fs';
+if (!existsSync(dirPath)) {
+	mkdirSync(dirPath);
+}
+```
+
+**注意事项：**
+
+1. **adapter 是异步的**：所有方法都返回 Promise，需要使用 `async/await`
+2. **路径格式**：使用 `/` 作为路径分隔符，与平台无关
+3. **权限管理**：Obsidian 会自动处理文件权限和沙箱限制
+4. **跨平台兼容**：使用 Obsidian API 确保在桌面端和移动端都能正常工作
+5. **资源清理**：使用 `this.register*` 系列方法注册监听器和定时器，确保插件卸载时正确清理
+
 ### 安全规则
 
 **代码层面**：
