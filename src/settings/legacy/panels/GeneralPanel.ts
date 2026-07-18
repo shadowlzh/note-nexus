@@ -5,7 +5,7 @@
  * Licensed under the MIT License
  */
 
-import { DataAdapter, Notice, Setting } from 'obsidian';
+import { DataAdapter, Setting } from 'obsidian';
 import NoteNexusPlugin from '../../../main';
 import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage, getAvailableLanguages, loadTranslationFromFile, translations } from '../../../i18n';
 import { join } from 'path';
@@ -31,7 +31,6 @@ export class GeneralPanel {
 		if (Object.keys(languageNames).length === 0) {
 			await this.rebuildI18nDirectory(localesDir, adapter);
 			languageNames = await getAvailableLanguages(adapter, localesDir);
-			new Notice('多语言文件已重建，请重新打开设置页面');
 		}
 
 		new Setting(containerEl)
