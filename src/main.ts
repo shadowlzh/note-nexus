@@ -1,3 +1,10 @@
+/**
+ * Note Nexus - 插件主入口
+ * 插件生命周期管理、命令注册、资源释放
+ * Copyright (c) 2026 shadowlzh
+ * Licensed under the MIT License
+ */
+
 import {
 	Editor,
 	MarkdownView,
@@ -11,6 +18,7 @@ import {
 	NoteNexusSettings,
 	NoteNexusSettingTab,
 } from './settings';
+import { t, setLanguage } from './i18n';
 
 export default class NoteNexusPlugin extends Plugin {
 	settings!: NoteNexusSettings;
@@ -18,16 +26,18 @@ export default class NoteNexusPlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
 
-		this.addRibbonIcon('dice', 'Note Nexus', (_evt: MouseEvent) => {
+		setLanguage(this.settings.language);
+
+		this.addRibbonIcon('dice', t('ui', 'ribbonIcon'), (_evt: MouseEvent) => {
 			new Notice('Note Nexus 已启动!');
 		});
 
 		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Note Nexus');
+		statusBarItemEl.setText(t('ui', 'statusBar'));
 
 		this.addCommand({
 			id: 'open-modal-simple',
-			name: '打开对话框（简单）',
+			name: t('commands', 'openModalSimple'),
 			callback: () => {
 				new NoteNexusModal(this.app).open();
 			},
@@ -35,7 +45,7 @@ export default class NoteNexusPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'replace-selected',
-			name: '替换选中内容',
+			name: t('commands', 'replaceSelected'),
 			editorCallback: (
 				editor: Editor,
 				_ctx: MarkdownView | MarkdownFileInfo,
@@ -46,7 +56,7 @@ export default class NoteNexusPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'open-modal-complex',
-			name: '打开对话框（复杂）',
+			name: t('commands', 'openModalComplex'),
 			checkCallback: (checking: boolean) => {
 				const markdownView =
 					this.app.workspace.getActiveViewOfType(MarkdownView);

@@ -1,12 +1,13 @@
 /**
  * Note Nexus - 旧版设置标签页
- * 使用 Obsidian 传统设置 API 实现设置界面，支持标签页切换
+ * 使用 Obsidian 传统设置 API 实现设置界面，支持标签页切换和多语言
  * Copyright (c) 2026 shadowlzh
  * Licensed under the MIT License
  */
 
 import { App, PluginSettingTab, Setting } from 'obsidian';
 import NoteNexusPlugin from '../../main';
+import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage } from '../../i18n';
 
 /**
  * 旧版设置标签页（兼容 Obsidian < 1.13.0）
@@ -28,8 +29,8 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 		const tabsContainer = containerEl.createDiv('note-nexus-settings-tabs');
 
 		const tabs = [
-			{ id: 'general', name: '综合设置' },
-			{ id: 'attachment', name: '附件管理' },
+			{ id: 'general', name: t('settings', 'general', 'title') },
+			{ id: 'attachment', name: t('settings', 'attachment', 'title') },
 		];
 
 		const tabButtons = tabsContainer.createDiv('note-nexus-tabs-header');
@@ -53,17 +54,22 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 
 			if (tab.id === 'general') {
 				new Setting(content)
-					.setName('语言')
-					.setDesc('选择插件显示语言')
-					.addDropdown((dropdown) =>
-						dropdown
-							.addOption('zh-CN', '中文（简体）')
-							.addOption('en', 'English')
-							.setValue('zh-CN')
-							.onChange(async (value) => {
-								console.log('语言切换:', value);
-							}),
-					);
+					.setName(t('settings', 'general', 'language'))
+					.setDesc(t('settings', 'general', 'languageDescription'))
+					.addDropdown((dropdown) => {
+						const currentLang = getLanguage();
+						Object.entries(LANGUAGE_NAMES).forEach(([code, name]) => {
+							dropdown.addOption(code, name);
+						});
+						dropdown.setValue(currentLang);
+						dropdown.onChange(async (value) => {
+							const lang = value as SupportedLanguage;
+							setLanguage(lang);
+							this.plugin.settings.language = lang;
+							await this.plugin.saveSettings();
+							this.display();
+						});
+					});
 			} else {
 				content.createEl('p', { text: `[${tab.name}] 占位文字 - 测试标签页切换功能` });
 				content.createEl('p', { text: '此区域将放置该标签页的具体设置项' });
