@@ -11,9 +11,19 @@
 export type SupportedLanguage = 'zh-CN' | 'en';
 
 /**
+ * 设置语言类型（包含自动检测）
+ */
+export type LanguageSetting = SupportedLanguage | 'auto';
+
+/**
  * 默认语言
  */
 export const DEFAULT_LANGUAGE: SupportedLanguage = 'zh-CN';
+
+/**
+ * 支持的语言数组（用于自动检测匹配）
+ */
+export const SUPPORTED_LANGUAGES: SupportedLanguage[] = ['zh-CN', 'en'];
 
 /**
  * 语言名称映射（用于显示）

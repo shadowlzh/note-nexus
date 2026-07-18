@@ -7,7 +7,7 @@
 
 import { DataAdapter, Setting } from 'obsidian';
 import NoteNexusPlugin from '../../../main';
-import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage, getAvailableLanguages, loadTranslationFromFile, translations } from '../../../i18n';
+import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage, LanguageSetting, getAvailableLanguages, loadTranslationFromFile, translations, detectLanguage } from '../../../i18n';
 import { join } from 'path';
 
 /**
@@ -23,51 +23,61 @@ export class GeneralPanel {
 	}
 
 	async render(containerEl: HTMLElement): Promise<void> {
-		const localesDir = join(this.plugin.manifest.dir || '', 'i18n', 'locales');
+		const i18nDir = join(this.plugin.manifest.dir || '', 'i18n');
 		const adapter = this.plugin.app.vault.adapter;
 
-		let languageNames = await getAvailableLanguages(adapter, localesDir);
+		let languageNames = await getAvailableLanguages(adapter, i18nDir);
 
 		if (Object.keys(languageNames).length === 0) {
-			await this.rebuildI18nDirectory(localesDir, adapter);
-			languageNames = await getAvailableLanguages(adapter, localesDir);
+			await this.rebuildI18nDirectory(i18nDir, adapter);
+			languageNames = await getAvailableLanguages(adapter, i18nDir);
 		}
 
 		new Setting(containerEl)
 			.setName(t('settings', 'general', 'language'))
 			.setDesc(t('settings', 'general', 'languageDescription'))
 			.addDropdown((dropdown) => {
-				const currentLang = getLanguage();
+				dropdown.addOption('auto', '自动检测');
+
 				Object.entries(languageNames).forEach(([code, name]) => {
 					dropdown.addOption(code, name);
 				});
-				dropdown.setValue(currentLang);
+
+				const savedLang = this.plugin.settings.language;
+				if (savedLang === 'auto') {
+					dropdown.setValue('auto');
+				} else {
+					dropdown.setValue(savedLang);
+				}
+
 				dropdown.onChange(async (value) => {
-					await loadTranslationFromFile(adapter, localesDir, value);
-					setLanguage(value as SupportedLanguage);
-					this.plugin.settings.language = value as SupportedLanguage;
+					let activeLanguage: SupportedLanguage;
+
+					if (value === 'auto') {
+						activeLanguage = detectLanguage(this.plugin.app);
+					} else {
+						await loadTranslationFromFile(adapter, i18nDir, value);
+						activeLanguage = value as SupportedLanguage;
+					}
+
+					setLanguage(activeLanguage);
+					this.plugin.settings.language = value as LanguageSetting;
 					await this.plugin.saveSettings();
 					this.onLanguageChange();
 				});
 			});
 	}
 
-	private async rebuildI18nDirectory(localesDir: string, adapter: DataAdapter): Promise<void> {
+	private async rebuildI18nDirectory(i18nDir: string, adapter: DataAdapter): Promise<void> {
 		try {
 			const pluginDir = this.plugin.manifest.dir;
 			if (!pluginDir) return;
-
-			const i18nDir = join(pluginDir, 'i18n');
 
 			if (!(await adapter.exists(i18nDir))) {
 				await adapter.mkdir(i18nDir);
 			}
 
-			if (!(await adapter.exists(localesDir))) {
-				await adapter.mkdir(localesDir);
-			}
-
-			await this.releaseTranslationFiles(localesDir, adapter);
+			await this.releaseTranslationFiles(i18nDir, adapter);
 			console.log('Note Nexus: 重建 i18n 目录完成');
 		} catch (error) {
 			console.error('Note Nexus: 重建 i18n 目录失败:', error);

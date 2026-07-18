@@ -5,14 +5,14 @@
  * Licensed under the MIT License
  */
 
-import { SupportedLanguage, DEFAULT_LANGUAGE } from '../i18n/types';
+import { LanguageSetting, DEFAULT_LANGUAGE } from '../i18n/types';
 
 /**
  * 插件设置接口
  */
 export interface NoteNexusSettings {
 	mySetting: string;
-	language: SupportedLanguage;
+	language: LanguageSetting;
 }
 
 /**

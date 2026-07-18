@@ -8,9 +8,9 @@
 
 import { DataAdapter } from 'obsidian';
 import { basename } from 'path';
-import { Translation, SupportedLanguage, DEFAULT_LANGUAGE, LANGUAGE_NAMES } from './types';
-import zhCN from './locales/zh-CN.json';
-import en from './locales/en.json';
+import { Translation, SupportedLanguage, DEFAULT_LANGUAGE, LANGUAGE_NAMES, SUPPORTED_LANGUAGES, LanguageSetting } from './types';
+import zhCN from './zh-CN.json';
+import en from './en.json';
 
 const builtinTranslations: Record<SupportedLanguage, Translation> = {
 	'zh-CN': zhCN,
@@ -96,8 +96,25 @@ export function t(key: string, ...rest: string[]): string {
 	return typeof result === 'string' ? result : key;
 }
 
-export type { SupportedLanguage };
-export { DEFAULT_LANGUAGE, LANGUAGE_NAMES };
+export function detectLanguage(app: { vault: unknown; getConfig?: (key: string) => string | undefined }): SupportedLanguage {
+	const obsidianLang = (app.getConfig?.('language') || 'en') as string;
+
+	if (SUPPORTED_LANGUAGES.includes(obsidianLang as SupportedLanguage)) {
+		return obsidianLang as SupportedLanguage;
+	}
+
+	const prefix = obsidianLang.split('-')[0] || '';
+	for (const lang of SUPPORTED_LANGUAGES) {
+		if (lang.startsWith(prefix)) {
+			return lang;
+		}
+	}
+
+	return DEFAULT_LANGUAGE;
+}
+
+export type { SupportedLanguage, LanguageSetting };
+export { DEFAULT_LANGUAGE, LANGUAGE_NAMES, SUPPORTED_LANGUAGES };
 
 export { builtinTranslations as translations };
 export type { Translation };

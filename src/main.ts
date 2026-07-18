@@ -19,7 +19,7 @@ import {
 	NoteNexusSettings,
 	NoteNexusSettingTab,
 } from './settings';
-import { t, setLanguage, translations, SupportedLanguage, loadAllTranslationsFromFiles } from './i18n';
+import { t, setLanguage, translations, SupportedLanguage, loadAllTranslationsFromFiles, detectLanguage } from './i18n';
 import { join } from 'path';
 
 export default class NoteNexusPlugin extends Plugin {
@@ -30,7 +30,11 @@ export default class NoteNexusPlugin extends Plugin {
 
 		await this.initI18nDirectory();
 
-		setLanguage(this.settings.language);
+		let activeLanguage = this.settings.language;
+		if (activeLanguage === 'auto') {
+			activeLanguage = detectLanguage(this.app);
+		}
+		setLanguage(activeLanguage as SupportedLanguage);
 
 		this.addRibbonIcon('dice', t('ui', 'ribbonIcon'), (_evt: MouseEvent) => {
 			new Notice('Note Nexus 已启动!');
@@ -108,8 +112,6 @@ export default class NoteNexusPlugin extends Plugin {
 			}
 
 			const i18nDir = join(pluginDir, 'i18n');
-			const localesDir = join(i18nDir, 'locales');
-
 			const adapter = this.app.vault.adapter;
 
 			if (!(await adapter.exists(i18nDir))) {
@@ -117,14 +119,9 @@ export default class NoteNexusPlugin extends Plugin {
 				console.log(`Note Nexus: 创建 i18n 目录: ${i18nDir}`);
 			}
 
-			if (!(await adapter.exists(localesDir))) {
-				await adapter.mkdir(localesDir);
-				console.log(`Note Nexus: 创建 i18n/locales 目录: ${localesDir}`);
-			}
+			await this.releaseTranslationFiles(i18nDir, adapter);
 
-			await this.releaseTranslationFiles(localesDir, adapter);
-
-			await loadAllTranslationsFromFiles(adapter, localesDir);
+			await loadAllTranslationsFromFiles(adapter, i18nDir);
 		} catch (error) {
 			console.error('Note Nexus: 创建 i18n 目录失败:', error);
 		}
