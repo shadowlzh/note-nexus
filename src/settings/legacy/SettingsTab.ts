@@ -1,41 +1,50 @@
 /**
- * Note Nexus - 旧版设置标签页
- * 使用 Obsidian 传统设置 API 实现设置界面，支持标签页切换和多语言
+ * Note Nexus - 设置标签页容器
+ * 负责标签页切换逻辑，具体内容由各面板组件管理
  * Copyright (c) 2026 shadowlzh
  * Licensed under the MIT License
  */
 
-import { App, PluginSettingTab, Setting } from 'obsidian';
+import { App, PluginSettingTab } from 'obsidian';
 import NoteNexusPlugin from '../../main';
-import { t, setLanguage, getLanguage, LANGUAGE_NAMES, SupportedLanguage } from '../../i18n';
+import { t } from '../../i18n';
+import { GeneralPanel } from './panels/GeneralPanel';
+import { AttachmentPanel } from './panels/AttachmentPanel';
+
+interface TabConfig {
+	id: string;
+	name: string;
+}
 
 /**
- * 旧版设置标签页（兼容 Obsidian < 1.13.0）
- * 支持多个标签页切换：综合设置、附件管理
+ * 设置标签页容器（兼容 Obsidian < 1.13.0）
  */
 export class NoteNexusSettingTab extends PluginSettingTab {
 	plugin: NoteNexusPlugin;
+	private tabs: TabConfig[];
+	private panels: Map<string, HTMLElement>;
 
 	constructor(app: App, plugin: NoteNexusPlugin) {
 		super(app, plugin);
 		this.plugin = plugin;
+		this.tabs = [
+			{ id: 'general', name: t('settings', 'general', 'title') },
+			{ id: 'attachment', name: t('settings', 'attachment', 'title') },
+		];
+		this.panels = new Map();
 	}
 
 	display(): void {
 		const { containerEl } = this;
 
 		containerEl.empty();
+		this.panels.clear();
 
 		const tabsContainer = containerEl.createDiv('note-nexus-settings-tabs');
 
-		const tabs = [
-			{ id: 'general', name: t('settings', 'general', 'title') },
-			{ id: 'attachment', name: t('settings', 'attachment', 'title') },
-		];
-
 		const tabButtons = tabsContainer.createDiv('note-nexus-tabs-header');
 
-		tabs.forEach((tab) => {
+		this.tabs.forEach((tab) => {
 			const button = tabButtons.createEl('button', {
 				cls: 'note-nexus-tab-btn',
 				text: tab.name,
@@ -48,33 +57,13 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 
 		const tabContent = tabsContainer.createDiv('note-nexus-tabs-content');
 
-		tabs.forEach((tab) => {
+		this.tabs.forEach((tab) => {
 			const content = tabContent.createDiv('note-nexus-tab-panel');
 			content.setAttribute('data-tab', tab.id);
-
-			if (tab.id === 'general') {
-				new Setting(content)
-					.setName(t('settings', 'general', 'language'))
-					.setDesc(t('settings', 'general', 'languageDescription'))
-					.addDropdown((dropdown) => {
-						const currentLang = getLanguage();
-						Object.entries(LANGUAGE_NAMES).forEach(([code, name]) => {
-							dropdown.addOption(code, name);
-						});
-						dropdown.setValue(currentLang);
-						dropdown.onChange(async (value) => {
-							const lang = value as SupportedLanguage;
-							setLanguage(lang);
-							this.plugin.settings.language = lang;
-							await this.plugin.saveSettings();
-							this.display();
-						});
-					});
-			} else {
-				content.createEl('p', { text: `[${tab.name}] 占位文字 - 测试标签页切换功能` });
-				content.createEl('p', { text: '此区域将放置该标签页的具体设置项' });
-			}
+			this.panels.set(tab.id, content);
 		});
+
+		this.renderPanels();
 
 		this.switchTab('general');
 
@@ -121,6 +110,22 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 				}
 			`,
 		});
+	}
+
+	private renderPanels(): void {
+		const generalPanel = new GeneralPanel(this.plugin, () => {
+			this.display();
+		});
+		const generalContainer = this.panels.get('general');
+		if (generalContainer) {
+			generalPanel.render(generalContainer);
+		}
+
+		const attachmentPanel = new AttachmentPanel(this.plugin);
+		const attachmentContainer = this.panels.get('attachment');
+		if (attachmentContainer) {
+			attachmentPanel.render(attachmentContainer);
+		}
 	}
 
 	private switchTab(tabId: string): void {
