@@ -5,7 +5,7 @@
  * Licensed under the MIT License
  */
 
-import { App, PluginSettingTab } from 'obsidian';
+import { App, PluginSettingTab, Setting } from 'obsidian';
 import NoteNexusPlugin from '../../main';
 
 /**
@@ -50,8 +50,24 @@ export class NoteNexusSettingTab extends PluginSettingTab {
 		tabs.forEach((tab) => {
 			const content = tabContent.createDiv('note-nexus-tab-panel');
 			content.setAttribute('data-tab', tab.id);
-			content.createEl('p', { text: `[${tab.name}] 占位文字 - 测试标签页切换功能` });
-			content.createEl('p', { text: '此区域将放置该标签页的具体设置项' });
+
+			if (tab.id === 'general') {
+				new Setting(content)
+					.setName('语言')
+					.setDesc('选择插件显示语言')
+					.addDropdown((dropdown) =>
+						dropdown
+							.addOption('zh-CN', '中文（简体）')
+							.addOption('en', 'English')
+							.setValue('zh-CN')
+							.onChange(async (value) => {
+								console.log('语言切换:', value);
+							}),
+					);
+			} else {
+				content.createEl('p', { text: `[${tab.name}] 占位文字 - 测试标签页切换功能` });
+				content.createEl('p', { text: '此区域将放置该标签页的具体设置项' });
+			}
 		});
 
 		this.switchTab('general');

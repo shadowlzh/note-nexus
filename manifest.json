@@ -2,7 +2,7 @@
 	"id": "note-nexus",
 	"name": "Note Nexus",
 	"version": "1.0.0",
-	"minAppVersion": "1.0.0",
+	"minAppVersion": "1.12.7",
 	"description": "一个强大的 Obsidian 笔记管理插件",
 	"authorUrl": "https://obsidian.md",
 	"fundingUrl": "https://obsidian.md/pricing",
