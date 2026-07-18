@@ -56,3 +56,6 @@ export function t(key: string, ...rest: string[]): string {
 
 export type { SupportedLanguage };
 export { DEFAULT_LANGUAGE, LANGUAGE_NAMES };
+
+export { translations };
+export type { Translation };

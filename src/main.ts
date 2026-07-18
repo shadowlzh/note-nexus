@@ -12,13 +12,14 @@ import {
 		Modal,
 		Notice,
 		Plugin,
+		DataAdapter,
 	} from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
 	NoteNexusSettings,
 	NoteNexusSettingTab,
 } from './settings';
-import { t, setLanguage } from './i18n';
+import { t, setLanguage, translations, SupportedLanguage } from './i18n';
 import { join } from 'path';
 
 export default class NoteNexusPlugin extends Plugin {
@@ -120,8 +121,27 @@ export default class NoteNexusPlugin extends Plugin {
 				await adapter.mkdir(localesDir);
 				console.log(`Note Nexus: 创建 i18n/locales 目录: ${localesDir}`);
 			}
+
+			await this.releaseTranslationFiles(localesDir, adapter);
 		} catch (error) {
 			console.error('Note Nexus: 创建 i18n 目录失败:', error);
+		}
+	}
+
+	private async releaseTranslationFiles(localesDir: string, adapter: DataAdapter): Promise<void> {
+		try {
+			for (const [lang, data] of Object.entries(translations)) {
+				const fileName = `${lang}.json`;
+				const filePath = join(localesDir, fileName);
+
+				if (!(await adapter.exists(filePath))) {
+					const content = JSON.stringify(data, null, 2);
+					await adapter.write(filePath, content);
+					console.log(`Note Nexus: 释放翻译文件: ${filePath}`);
+				}
+			}
+		} catch (error) {
+			console.error('Note Nexus: 释放翻译文件失败:', error);
 		}
 	}
 }
