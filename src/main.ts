@@ -140,6 +140,21 @@ export default class NoteNexusPlugin extends Plugin {
 					const content = JSON.stringify(data, null, 2);
 					await adapter.write(filePath, content);
 					console.log(`Note Nexus: 释放翻译文件: ${filePath}`);
+				} else {
+					try {
+						const existingContent = await adapter.read(filePath);
+						const existingData = JSON.parse(existingContent) as { version?: string };
+
+						if (existingData.version !== data.version) {
+							const content = JSON.stringify(data, null, 2);
+							await adapter.write(filePath, content);
+							console.log(`Note Nexus: 更新翻译文件（版本 ${existingData.version} → ${data.version}）: ${filePath}`);
+						}
+					} catch {
+						const content = JSON.stringify(data, null, 2);
+						await adapter.write(filePath, content);
+						console.log(`Note Nexus: 覆盖损坏的翻译文件: ${filePath}`);
+					}
 				}
 			}
 		} catch (error) {

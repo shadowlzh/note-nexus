@@ -27,6 +27,7 @@ export const LANGUAGE_NAMES: Record<SupportedLanguage, string> = {
  * 翻译数据结构
  */
 export interface Translation {
+	version: string;
 	name: string;
 	nativeName: string;
 	settings: {
