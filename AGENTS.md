@@ -56,7 +56,7 @@ pnpm run deploy
     │   ├── main.ts                   # 插件主入口、生命周期、资源释放
     │   ├── icons/                    # 插件图标管理
     │   ├── vault-sqlite/             # sql.js 数据库封装
-    │   ├── i18n/                     # 多语言 JSON（内嵌到 main.js）
+    │   ├── i18n/                     # 多语言 JSON（构建时内嵌到 main.js，插件自动释放翻译到 `i18n/` 目录，语言加载时从 `i18n/` 目录加载翻译，非内嵌资源）
     │   ├── themes/                   # 主题样式（明暗合一）
     │   ├── views/                    # Vue3 组件
     │   │   ├── recycle-bin/          # 回收站管理

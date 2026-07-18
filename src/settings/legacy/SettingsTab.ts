@@ -1,14 +1,17 @@
+/**
+ * Note Nexus - 旧版设置标签页
+ * 使用 Obsidian 传统设置 API 实现设置界面
+ * Copyright (c) 2026 shadowlzh
+ * Licensed under the MIT License
+ */
+
 import { App, PluginSettingTab, Setting } from 'obsidian';
-import NoteNexusPlugin from './main';
+import NoteNexusPlugin from '../../main';
+import { NoteNexusSettings } from '../types';
 
-export interface NoteNexusSettings {
-	mySetting: string;
-}
-
-export const DEFAULT_SETTINGS: NoteNexusSettings = {
-	mySetting: 'default',
-};
-
+/**
+ * 旧版设置标签页（兼容 Obsidian < 1.13.0）
+ */
 export class NoteNexusSettingTab extends PluginSettingTab {
 	plugin: NoteNexusPlugin;
 
