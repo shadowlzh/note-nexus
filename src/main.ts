@@ -1,16 +1,26 @@
+/**
+ * Note Nexus - 插件主入口
+ * 插件生命周期管理、命令注册、资源释放
+ * Copyright (c) 2026 shadowlzh
+ * Licensed under the MIT License
+ */
+
 import {
-	Editor,
-	MarkdownView,
-	MarkdownFileInfo,
-	Modal,
-	Notice,
-	Plugin,
-} from 'obsidian';
+		Editor,
+		MarkdownView,
+		MarkdownFileInfo,
+		Modal,
+		Notice,
+		Plugin,
+		DataAdapter,
+	} from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
 	NoteNexusSettings,
 	NoteNexusSettingTab,
 } from './settings';
+import { t, setLanguage, SupportedLanguage, loadAllTranslationsFromFiles, detectLanguage, getAvailableLanguages, BUILTIN_TRANSLATIONS } from './i18n';
+import { join } from 'path';
 
 export default class NoteNexusPlugin extends Plugin {
 	settings!: NoteNexusSettings;
@@ -18,16 +28,27 @@ export default class NoteNexusPlugin extends Plugin {
 	async onload() {
 		await this.loadSettings();
 
-		this.addRibbonIcon('dice', 'Note Nexus', (_evt: MouseEvent) => {
+		const i18nDir = await this.initI18nDirectory();
+
+		const languageNames = await getAvailableLanguages(this.app.vault.adapter, i18nDir);
+		const availableLanguages = Object.keys(languageNames);
+
+		let activeLanguage = this.settings.language;
+		if (activeLanguage === 'auto') {
+			activeLanguage = detectLanguage(availableLanguages);
+		}
+		setLanguage(activeLanguage as SupportedLanguage);
+
+		this.addRibbonIcon('dice', t('ui', 'ribbonIcon'), (_evt: MouseEvent) => {
 			new Notice('Note Nexus 已启动!');
 		});
 
 		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Note Nexus');
+		statusBarItemEl.setText(t('ui', 'statusBar'));
 
 		this.addCommand({
 			id: 'open-modal-simple',
-			name: '打开对话框（简单）',
+			name: t('commands', 'openModalSimple'),
 			callback: () => {
 				new NoteNexusModal(this.app).open();
 			},
@@ -35,7 +56,7 @@ export default class NoteNexusPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'replace-selected',
-			name: '替换选中内容',
+			name: t('commands', 'replaceSelected'),
 			editorCallback: (
 				editor: Editor,
 				_ctx: MarkdownView | MarkdownFileInfo,
@@ -46,7 +67,7 @@ export default class NoteNexusPlugin extends Plugin {
 
 		this.addCommand({
 			id: 'open-modal-complex',
-			name: '打开对话框（复杂）',
+			name: t('commands', 'openModalComplex'),
 			checkCallback: (checking: boolean) => {
 				const markdownView =
 					this.app.workspace.getActiveViewOfType(MarkdownView);
@@ -83,6 +104,61 @@ export default class NoteNexusPlugin extends Plugin {
 
 	async saveSettings() {
 		await this.saveData(this.settings);
+	}
+
+	private async initI18nDirectory(): Promise<string> {
+		try {
+			const pluginDir = this.manifest.dir;
+			if (!pluginDir) {
+				console.warn('Note Nexus: 插件目录未找到');
+				return '';
+			}
+
+			const i18nDir = join(pluginDir, 'i18n');
+			const adapter = this.app.vault.adapter;
+
+			if (!(await adapter.exists(i18nDir))) {
+					await adapter.mkdir(i18nDir);
+				}
+
+			await this.releaseTranslationFiles(i18nDir, adapter);
+
+			await loadAllTranslationsFromFiles(adapter, i18nDir);
+
+			return i18nDir;
+		} catch (error) {
+			console.error('Note Nexus: 创建 i18n 目录失败:', error);
+			return '';
+		}
+	}
+
+	private async releaseTranslationFiles(localesDir: string, adapter: DataAdapter): Promise<void> {
+		try {
+			for (const [lang, data] of Object.entries(BUILTIN_TRANSLATIONS)) {
+				const fileName = `${lang}.json`;
+				const filePath = join(localesDir, fileName);
+
+				if (!(await adapter.exists(filePath))) {
+					const content = JSON.stringify(data, null, 2);
+					await adapter.write(filePath, content);
+				} else {
+					try {
+						const existingContent = await adapter.read(filePath);
+						const existingData = JSON.parse(existingContent) as { version?: string };
+
+						if (existingData.version !== data.version) {
+							const content = JSON.stringify(data, null, 2);
+							await adapter.write(filePath, content);
+						}
+					} catch {
+						const content = JSON.stringify(data, null, 2);
+						await adapter.write(filePath, content);
+					}
+				}
+			}
+		} catch (error) {
+			console.error('Note Nexus: 释放翻译文件失败:', error);
+		}
 	}
 }
 

@@ -1,0 +1,25 @@
+{
+	"version": "2026-07-18",
+	"name": "中文（简体）",
+	"nativeName": "中文（简体）",
+	"settings": {
+		"general": {
+			"title": "综合设置",
+			"language": "语言",
+			"languageDescription": "选择插件显示语言",
+			"autoDetect": "自动检测"
+		},
+		"attachment": {
+			"title": "附件管理"
+		}
+	},
+	"commands": {
+		"openModalSimple": "打开对话框（简单）",
+		"replaceSelected": "替换选中内容",
+		"openModalComplex": "打开对话框（复杂）"
+	},
+	"ui": {
+		"ribbonIcon": "Note Nexus",
+		"statusBar": "Note Nexus"
+	}
+}

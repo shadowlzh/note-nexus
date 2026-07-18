@@ -1,0 +1,25 @@
+{
+	"version": "2026-07-18",
+	"name": "English",
+	"nativeName": "English",
+	"settings": {
+		"general": {
+			"title": "General",
+			"language": "Language",
+			"languageDescription": "Select plugin display language",
+			"autoDetect": "Auto Detect"
+		},
+		"attachment": {
+			"title": "Attachment"
+		}
+	},
+	"commands": {
+		"openModalSimple": "Open modal (simple)",
+		"replaceSelected": "Replace selected",
+		"openModalComplex": "Open modal (complex)"
+	},
+	"ui": {
+		"ribbonIcon": "Note Nexus",
+		"statusBar": "Note Nexus"
+	}
+}
